@@ -1,16 +1,20 @@
 name: mirror-swebench-images
 
-# TEMPORARY retry workflow: run #6 mirrored 11 of the 12 Verified p1 pilot
-# images; pydata__xarray-3993 failed. This matrix is narrowed to that single
-# instance so the retry costs one job. It is restored to the full 12-instance
-# matrix (workflow_dispatch only) once this passes.
+# Copies SWE-bench instance images from Docker Hub (blocked on the HPC) to GHCR
+# (reachable from the HPC). One job per instance.
 #
 # Docker Hub forbids double underscores in image names, so SWE-bench publishes
 # them with `__` replaced by `_1776_` (swebench/image_builder/image_spec.py).
+#
+# Status: the 12 blind-drawn SWE-bench **Verified** p1 pilot images are mirrored
+# (split swe_split_v1.json, p1_sha256 560f4c41...; run #6 11/12 + run #7 the
+# xarray retry). The earlier Lite probe images are also in this registry.
+#
+# Trigger is workflow_dispatch only: a push must not re-upload 12 images. To
+# mirror the p2 / held-out batches, add their ids to the matrix below and
+# temporarily restore `on: push` for one commit.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -22,10 +26,21 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 4
       matrix:
         instance:
+          - matplotlib__matplotlib-23412
+          - pytest-dev__pytest-7324
+          - sphinx-doc__sphinx-7985
+          - django__django-16950
+          - astropy__astropy-12907
+          - scikit-learn__scikit-learn-25747
+          - pallets__flask-5014
           - pydata__xarray-3993
+          - sympy__sympy-24539
+          - psf__requests-5414
+          - pylint-dev__pylint-4661
+          - mwaskom__seaborn-3187
     steps:
       - name: Log in to GHCR
         run: |
