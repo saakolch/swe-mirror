@@ -1,10 +1,14 @@
 name: mirror-swebench-images
 
-# Copies pilot SWE-bench Lite instance images from Docker Hub (blocked on the
-# HPC) to GHCR (reachable from the HPC). One job per instance.
+# Copies SWE-bench instance images from Docker Hub (blocked on the HPC) to GHCR
+# (reachable from the HPC). One job per instance.
 #
 # Docker Hub forbids double underscores in image names, so SWE-bench publishes
 # them with `__` replaced by `_1776_` (swebench/image_builder/image_spec.py).
+#
+# Current batch: the 12 blind-drawn SWE-bench **Verified** pilot tasks
+# (split swe_split_v1.json, p1_sha256 560f4c411af542bc07f1bb0e873607f5dd09549223c9fbd161e6d7b103f6b550).
+# The earlier Lite probe images are already in this registry.
 
 on:
   push:
@@ -20,11 +24,21 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 4
       matrix:
         instance:
-          - pytest-dev__pytest-5103
-          - pallets__flask-4045
+          - matplotlib__matplotlib-23412
+          - pytest-dev__pytest-7324
+          - sphinx-doc__sphinx-7985
+          - django__django-16950
+          - astropy__astropy-12907
+          - scikit-learn__scikit-learn-25747
+          - pallets__flask-5014
+          - pydata__xarray-3993
+          - sympy__sympy-24539
+          - psf__requests-5414
+          - pylint-dev__pylint-4661
+          - mwaskom__seaborn-3187
     steps:
       - name: Log in to GHCR
         run: |
