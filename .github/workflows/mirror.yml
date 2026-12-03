@@ -1,11 +1,10 @@
 name: mirror-swebench-images
 
-# Copies the 10 pilot SWE-bench Lite instance images from Docker Hub (blocked on
-# the HPC) to GHCR (reachable from the HPC). One job per instance.
+# Copies pilot SWE-bench Lite instance images from Docker Hub (blocked on the
+# HPC) to GHCR (reachable from the HPC). One job per instance.
 #
 # Docker Hub forbids double underscores in image names, so SWE-bench publishes
-# them with `__` replaced by `_1776_` (see swebench/image_builder/image_spec.py).
-# The instance id below is the dataset id; `safe` is the published image key.
+# them with `__` replaced by `_1776_` (swebench/image_builder/image_spec.py).
 
 on:
   push:
@@ -26,3 +25,21 @@ jobs:
         instance:
           - pytest-dev__pytest-5103
           - pallets__flask-4045
+    steps:
+      - name: Log in to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" \
+            | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull from Docker Hub, retag, push to GHCR
+        env:
+          INSTANCE: ${{ matrix.instance }}
+        run: |
+          set -euo pipefail
+          safe="${INSTANCE//__/_1776_}"
+          src="swebench/sweb.eval.x86_64.${safe}:latest"
+          dst="ghcr.io/${{ github.repository_owner }}/swebench/${safe}:latest"
+          docker pull "$src"
+          docker tag "$src" "$dst"
+          docker push "$dst"
+          echo "pushed $dst"
