@@ -1,13 +1,11 @@
 name: mirror-swebench-images
 
-# Copies SWE-bench instance images from Docker Hub (blocked on the HPC) to GHCR
-# (reachable from the HPC). One job per instance.
+# RETRY batch: 11 of the 65 p2 + held-out images failed transiently in run #8
+# (Docker Hub stream errors). This run re-pulls only those 11. The 54 successes
+# are already in the registry.
 #
 # Docker Hub forbids double underscores in image names, so SWE-bench publishes
 # them with `__` replaced by `_1776_` (swebench/image_builder/image_spec.py).
-#
-# This batch: the 65 SWE-bench Verified p2 + held-out tasks of split
-# swe_split_v1.json (recorded on the HPC). The 12 p1 images are already here.
 
 on:
   push:
@@ -26,71 +24,17 @@ jobs:
       max-parallel: 6
       matrix:
         instance:
-          - matplotlib__matplotlib-25287
           - pytest-dev__pytest-5840
-          - sphinx-doc__sphinx-8621
-          - django__django-14500
-          - astropy__astropy-13236
-          - scikit-learn__scikit-learn-14710
-          - pydata__xarray-6744
+          - matplotlib__matplotlib-25287
           - sympy__sympy-13798
-          - psf__requests-1921
-          - pylint-dev__pylint-8898
-          - mwaskom__seaborn-3069
-          - matplotlib__matplotlib-26208
-          - pytest-dev__pytest-5631
-          - sphinx-doc__sphinx-9320
-          - django__django-16139
-          - astropy__astropy-14508
-          - scikit-learn__scikit-learn-11310
-          - pydata__xarray-6938
-          - sympy__sympy-13757
-          - psf__requests-2931
-          - pylint-dev__pylint-6386
-          - matplotlib__matplotlib-24026
-          - pytest-dev__pytest-6202
           - sphinx-doc__sphinx-8475
-          - django__django-16315
-          - astropy__astropy-7671
-          - scikit-learn__scikit-learn-13439
-          - pydata__xarray-4075
-          - sympy__sympy-12096
-          - psf__requests-2317
-          - pylint-dev__pylint-4604
-          - matplotlib__matplotlib-26466
-          - pytest-dev__pytest-7205
-          - sphinx-doc__sphinx-8593
-          - django__django-15569
           - astropy__astropy-13579
           - scikit-learn__scikit-learn-26194
-          - pydata__xarray-4094
-          - sympy__sympy-14976
-          - psf__requests-1724
-          - pylint-dev__pylint-4551
           - matplotlib__matplotlib-20826
           - pytest-dev__pytest-7432
-          - sphinx-doc__sphinx-7748
-          - django__django-15930
-          - astropy__astropy-8707
-          - scikit-learn__scikit-learn-10908
-          - pydata__xarray-7393
-          - sympy__sympy-13372
-          - psf__requests-6028
-          - pylint-dev__pylint-7277
-          - matplotlib__matplotlib-20859
-          - pytest-dev__pytest-7236
-          - sphinx-doc__sphinx-10323
           - django__django-11749
-          - astropy__astropy-14369
-          - scikit-learn__scikit-learn-11578
-          - pydata__xarray-4966
-          - sympy__sympy-18211
-          - psf__requests-1142
-          - pylint-dev__pylint-4970
-          - matplotlib__matplotlib-25122
           - pytest-dev__pytest-10081
-          - sphinx-doc__sphinx-7757
-          - django__django-16333
+          - astropy__astropy-14369
     steps:
       - name: Log in to GHCR
         run: |
